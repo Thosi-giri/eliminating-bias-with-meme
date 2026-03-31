@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Engineering Bias Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem}
+#app{width:100%;max-width:680px}
+.screen{display:none}
+.screen.active{display:block}
+/* cards */
+.card{background:#fff;border:0.5px solid #d0d0cc;border-radius:12px;padding:2rem 2rem;margin-bottom:1rem}
+.card-center{text-align:center}
+h1{font-size:22px;font-weight:500;margin-bottom:0.4rem}
+.subtitle{font-size:14px;color:#6b6b6b;margin-bottom:1.75rem;line-height:1.6}
+/* inputs & buttons */
+input[type=text]{width:100%;padding:10px 14px;border:0.5px solid #c0c0bc;border-radius:8px;font-size:15px;font-family:inherit;margin-bottom:1rem;background:#fff;color:#1a1a1a}
+input[type=text]:focus{outline:none;border-color:#888}
+.btn{padding:10px 24px;border-radius:8px;border:0.5px solid #c0c0bc;background:#fff;color:#1a1a1a;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#f5f5f3}
+.btn-full{width:100%;padding:11px;font-size:15px}
+/* progress */
+.q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem}
+.q-label{font-size:13px;color:#6b6b6b}
+.score-badge{font-size:13px;font-weight:500;background:#fff;border:0.5px solid #d0d0cc;border-radius:8px;padding:4px 12px}
+.prog-bg{height:4px;background:#e0e0dc;border-radius:2px;margin-bottom:1.5rem}
+.prog-fill{height:4px;background:#1D9E75;border-radius:2px;transition:width 0.4s}
+/* options */
+.q-text{font-size:15px;line-height:1.65;font-weight:500;margin-bottom:1.25rem}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:0.5px solid #c0c0bc;border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:14px;color:#1a1a1a;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.opt:hover:not(:disabled){background:#f5f5f3}
+.opt.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#E24B4A;color:#791F1F}
+.opt:disabled{cursor:default}
+.feedback{font-size:13px;margin-top:10px;padding:8px 12px;border-radius:8px;display:none}
+.feedback.correct{background:#EAF3DE;color:#27500A}
+.feedback.wrong{background:#FCEBEB;color:#791F1F}
+/* results */
+.meme-wrap{margin:1.25rem auto;width:240px;height:240px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f5f5f3;font-size:56px}
+.meme-wrap img{width:100%;height:100%;object-fit:contain}
+.big-score{font-size:56px;font-weight:500;margin:0.25rem 0}
+.rating{font-size:18px;font-weight:500;margin-bottom:0.4rem}
+.msg{font-size:14px;color:#6b6b6b;margin-bottom:1.5rem}
+/* leaderboard */
+.lb-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.lb-title{font-size:20px;font-weight:500}
+.lb-back{font-size:13px;color:#6b6b6b;cursor:pointer;text-decoration:underline}
+.lb-row{display:flex;align-items:center;gap:12px;background:#fff;border:0.5px solid #d0d0cc;border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.lb-row.gold{border-color:#BA7517}
+.lb-row.silver{border-color:#888780}
+.lb-row.bronze{border-color:#993C1D}
+.lb-rank{font-size:18px;min-width:32px}
+.lb-name{flex:1;font-size:15px;font-weight:500}
+.lb-bar-wrap{width:80px;height:5px;background:#e0e0dc;border-radius:3px}
+.lb-bar{height:5px;background:#1D9E75;border-radius:3px}
+.lb-score{font-size:15px;font-weight:500;min-width:36px;text-align:right}
+.lb-thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0}
+.lb-thumb-fallback{width:36px;height:36px;border-radius:6px;background:#f5f5f3;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.empty{text-align:center;padding:2rem;color:#6b6b6b;font-size:14px}
+/* already attempted */
+.already-score{font-size:48px;font-weight:500;margin:0.5rem 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START -->
+  <div id="s-start" class="screen active">
+    <div class="card card-center">
+      <h1>Engineering Bias Quiz</h1>
+      <p class="subtitle">Test your knowledge on confirmation, measurement &amp; selection bias.<br>You get one attempt — make it count!</p>
+      <input type="text" id="uname" placeholder="Enter your name to begin" maxlength="30" />
+      <button class="btn btn-full" onclick="handleStart()">Start Quiz</button>
+    </div>
+  </div>
+
+  <!-- ALREADY ATTEMPTED -->
+  <div id="s-already" class="screen">
+    <div class="card card-center">
+      <p style="font-size:13px;color:#6b6b6b;margin-bottom:0.25rem">You've been here before!</p>
+      <p id="already-name" style="font-size:17px;font-weight:500;margin-bottom:0.25rem"></p>
+      <p class="already-score" id="already-score"></p>
+      <p style="font-size:13px;color:#6b6b6b;margin-bottom:1.5rem">out of 10 &nbsp;·&nbsp; Each person can only attempt once.</p>
+      <button class="btn" onclick="showLeaderboard()">View leaderboard</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="s-quiz" class="screen">
+    <div class="q-header">
+      <span class="q-label" id="q-counter">Question 1 of 10</span>
+      <span class="score-badge" id="score-disp">Score: 0</span>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="prog" style="width:10%"></div></div>
+    <div class="card">
+      <p class="q-text" id="q-text"></p>
+      <div id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="btn" id="next-btn" style="display:none" onclick="nextQ()">Next question</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="s-results" class="screen">
+    <div class="card card-center">
+      <p style="font-size:13px;color:#6b6b6b" id="res-greeting"></p>
+      <p class="big-score" id="final-score"></p>
+      <p style="font-size:13px;color:#6b6b6b;margin-bottom:0.5rem">out of 10</p>
+      <div class="meme-wrap" id="meme-wrap"></div>
+      <p class="rating" id="res-rating"></p>
+      <p class="msg" id="res-msg"></p>
+      <button class="btn" onclick="showLeaderboard()">View leaderboard →</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="s-lb" class="screen">
+    <div class="lb-header">
+      <span class="lb-title">Leaderboard</span>
+      <span class="lb-back" onclick="showScreen('s-start')">← Back</span>
+    </div>
+    <div id="lb-rows"></div>
+  </div>
+
+</div>
+<script>
+/* ── DATA ───────────────────────────────────────────── */
+const Qs = [
+  {q:"An electrical engineering student tests a new solar panel design but only measures output on clear, sunny days, avoiding overcast conditions. The results are published as 'typical performance data.' What bias is introduced?",a:"Selection bias"},
+  {q:"A voltage measurement instrument used in a power systems lab consistently reads 5V higher than the true value because its internal reference resistor has drifted over time. What type of bias does this create?",a:"Measurement bias"},
+  {q:"A researcher believes that wireless charging is always less efficient than wired charging. When reviewing test results, she focuses only on data points that confirm this view and dismisses cases where wireless efficiency was comparable. What is this?",a:"Confirmation bias"},
+  {q:"A team studying smart grid reliability only collects data from substations in urban areas because rural sites are harder to access. They report findings as representative of 'all substations in the network.' What bias is present?",a:"Selection bias"},
+  {q:"A software developer benchmarks a new sorting algorithm only using datasets that are already nearly sorted, then claims it outperforms all existing algorithms in general use. What bias is present?",a:"Selection bias"},
+  {q:"A performance monitoring tool records CPU load every 5 seconds but, due to a software bug, always skips the first reading after a spike. High-load data is systematically excluded from every log. What bias results?",a:"Measurement bias"},
+  {q:"A chemical engineer tests the purity of a new solvent but only analyses samples taken from the top of storage tanks, avoiding the bottom where sediment accumulates. She reports results as representing the full batch. What bias is this?",a:"Selection bias"},
+  {q:"A clinical study testing a new pain relief drug only recruits healthy volunteers aged 20–30. The results are described as applicable to 'all adult patients.' What bias is this?",a:"Selection bias"},
+  {q:"A civil engineering study on bridge deck deterioration only inspects bridges already flagged for maintenance, excluding bridges in good condition. Results are used to estimate 'the state of all bridges' in the region. What bias is present?",a:"Selection bias"},
+  {q:"A researcher advocates for a specific high-strength steel for construction. When reviewing tensile test data, she labels below-expectation results as 'faulty samples,' excludes them, and publishes only the remaining results. What is this?",a:"Confirmation bias"}
+];
+const OPTS = ["Confirmation bias","Measurement bias","Selection bias"];
+
+/*
+ * ── IMAGE MAP ──────────────────────────────────────────
+ * Save your 9 cat images in the SAME folder as this HTML file.
+ * Rename them exactly as shown below (cat1.jpg … cat9.jpg).
+ * Score 0 has no image (emoji only). Score 10 reuses cat9.jpg.
+ */
+const IMGS = {
+  0: {src:'',        emoji:'😿', label:'Oh no...'},
+  1: {src:'cat1.jpg',emoji:'😾', label:'Keep studying!'},
+  2: {src:'cat2.jpg',emoji:'🤔', label:'Still loading...'},
+  3: {src:'cat3.jpg',emoji:'📚', label:'Hit the books!'},
+  4: {src:'cat4.jpg',emoji:'🌻', label:'Getting warmer!'},
+  5: {src:'cat5.jpg',emoji:'👍', label:'Not bad!'},
+  6: {src:'cat6.jpg',emoji:'😄', label:'Pretty good!'},
+  7: {src:'cat7.jpg',emoji:'🤫', label:'Solid effort!'},
+  8: {src:'cat8.jpg',emoji:'😢', label:'So close...'},
+  9: {src:'cat9.jpg',emoji:'😎', label:'Almost perfect!'},
+  10:{src:'cat9.jpg',emoji:'🏆', label:'PERFECT SCORE!'}
+};
+
+const RATINGS = [
+  [0, 3,"Back to the textbooks!","Don't worry — every expert started somewhere. Review and retry!"],
+  [4, 6,"Getting there!","You're on the right track. A bit more practice and you'll nail it!"],
+  [7, 9,"Nice work!","Solid effort! You clearly know your biases — just a couple to polish up."],
+  [10,10,"Full marks! You legend.","Outstanding! You could teach this topic yourself."]
+];
+
+const KEY = 'eng_bias_quiz_v2';
+let curQ=0, score=0, username='', answered=false;
+
+/* ── STORAGE ──────────────────────────────────────────── */
+function load(){ try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]} }
+function save(d){ localStorage.setItem(KEY,JSON.stringify(d)) }
+
+/* ── SCREENS ──────────────────────────────────────────── */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ── START ────────────────────────────────────────────── */
+function handleStart(){
+  username = document.getElementById('uname').value.trim();
+  if(!username){alert('Please enter your name.');return;}
+  const all = load();
+  const prev = all.find(r=>r.username.toLowerCase()===username.toLowerCase());
+  if(prev){
+    document.getElementById('already-name').textContent = 'Hey ' + username + '!';
+    document.getElementById('already-score').textContent = prev.score;
+    showScreen('s-already');
+    return;
+  }
+  curQ=0; score=0; answered=false;
+  showScreen('s-quiz');
+  renderQ();
+}
+
+/* ── QUIZ ─────────────────────────────────────────────── */
+function renderQ(){
+  answered=false;
+  const q=Qs[curQ];
+  document.getElementById('q-counter').textContent='Question '+(curQ+1)+' of 10';
+  document.getElementById('score-disp').textContent='Score: '+score;
+  document.getElementById('prog').style.width=((curQ+1)/10*100)+'%';
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  OPTS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=c;
+    b.onclick=()=>pick(c,b);
+    opts.appendChild(b);
+  });
+  document.getElementById('feedback').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+}
+
+function pick(chosen,btn){
+  if(answered)return;
+  answered=true;
+  const correct=Qs[curQ].a;
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add('correct');});
+  const fb=document.getElementById('feedback');
+  if(chosen===correct){score++;btn.classList.add('correct');fb.className='feedback correct';fb.textContent='Correct! Well spotted.';}
+  else{btn.classList.add('wrong');fb.className='feedback wrong';fb.textContent='Not quite — the answer is: '+correct+'.';}
+  fb.style.display='block';
+  document.getElementById('score-disp').textContent='Score: '+score;
+  const nb=document.getElementById('next-btn');
+  nb.textContent=curQ<9?'Next question':'See results';
+  nb.style.display='inline-block';
+}
+
+function nextQ(){curQ++;if(curQ>=10)showResults();else renderQ();}
+
+/* ── RESULTS ──────────────────────────────────────────── */
+function showResults(){
+  const all=load();
+  all.push({username,score,ts:Date.now()});
+  save(all);
+
+  const m=IMGS[score];
+  document.getElementById('res-greeting').textContent='Well done, '+username+'!';
+  document.getElementById('final-score').textContent=score;
+
+  const wrap=document.getElementById('meme-wrap');
+  if(m.src){
+    const img=document.createElement('img');
+    img.src=m.src; img.alt=m.label;
+    img.onerror=()=>{wrap.innerHTML='';wrap.textContent=m.emoji;};
+    wrap.innerHTML=''; wrap.appendChild(img);
+  } else {
+    wrap.textContent=m.emoji;
+  }
+
+  const r=RATINGS.find(([lo,hi])=>score>=lo&&score<=hi);
+  document.getElementById('res-rating').textContent=r[2];
+  document.getElementById('res-msg').textContent=r[3];
+  showScreen('s-results');
+}
+
+/* ── LEADERBOARD ──────────────────────────────────────── */
+function showLeaderboard(){
+  const all=load();
+  all.sort((a,b)=>b.score-a.score||a.ts-b.ts);
+  const con=document.getElementById('lb-rows');
+  con.innerHTML='';
+  if(!all.length){con.innerHTML='<p class="empty">No entries yet.</p>';showScreen('s-lb');return;}
+  all.forEach((e,i)=>{
+    const rank=i+1;
+    const medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank;
+    const cls=rank===1?'lb-row gold':rank===2?'lb-row silver':rank===3?'lb-row bronze':'lb-row';
+    const pct=Math.round(e.score/10*100);
+    const m=IMGS[e.score]||IMGS[9];
+    const row=document.createElement('div');
+    row.className=cls;
+
+    // thumbnail
+    const thumbWrap=document.createElement('div');
+    if(m.src){
+      const img=document.createElement('img');
+      img.src=m.src; img.className='lb-thumb'; img.alt='';
+      img.onerror=()=>{thumbWrap.className='lb-thumb-fallback';thumbWrap.textContent=m.emoji;img.remove();};
+      thumbWrap.className='lb-thumb'; thumbWrap.style.padding='0'; thumbWrap.style.overflow='hidden';
+      thumbWrap.appendChild(img);
+    } else {
+      thumbWrap.className='lb-thumb-fallback';
+      thumbWrap.textContent=m.emoji;
+    }
+
+    row.innerHTML=`<span class="lb-rank">${medal}</span>`;
+    row.appendChild(thumbWrap);
+    row.innerHTML+=`<span class="lb-name">${e.username}</span><div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div><span class="lb-score">${e.score}/10</span>`;
+    con.appendChild(row);
+  });
+  showScreen('s-lb');
+}
+</script>
+</body>
+</html>
